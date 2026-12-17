@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Sendi &amp; Otot 3D - Media Ajar SD</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <svg id="leader-lines" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div id="floating-labels"></div>
+
+  <!-- Judul Pojok Kiri Atas -->
+  <header class="brand-card">
+    <h1>🦴 Ayo Kenal Sendi &amp; Otot 3D</h1>
+    <p>Geser untuk memutar • Gulir untuk memperbesar • Klik label atau bagian tubuh untuk belajar</p>
+  </header>
+
+  <!-- Kartu Penjelasan Ramah Anak SD (Pojok Kiri Bawah) -->
+  <section class="detail-card" id="detail-card">
+    <div class="detail-top">
+      <span class="detail-badge" id="detail-badge">Sendi Engsel</span>
+      <button id="btn-audio" class="btn-audio">🔊 Bacakan</button>
+    </div>
+    <h2 id="detail-title">Sendi Engsel (Siku &amp; Lutut)</h2>
+    <p class="detail-row">
+      <strong>Letaknya di mana?</strong> <span id="detail-letak">Ada di siku tangan dan lutut kaki kita.</span>
+    </p>
+    <p class="detail-row">
+      <strong>Cara kerjanya:</strong> <span id="detail-fungsi">Geraknya seperti engsel pintu—hanya satu arah, yaitu menekuk dan meluruskan! Saat siku menekuk, otot bisep mengencang (memendek) dan otot trisep mengendur.</span>
+    </p>
+  </section>
+
+  <!-- Panel Kontrol Presentasi (Kanan) -->
+  <aside class="right-panel">
+    <div class="panel-section">
+      <h3>1. PILIH JENIS SENDI</h3>
+      <div class="joint-grid">
+        <button class="joint-card active" data-joint="engsel">
+          <strong>Sendi Engsel</strong>
+          <small>Siku &amp; Lutut (1 arah)</small>
+        </button>
+        <button class="joint-card" data-joint="peluru">
+          <strong>Sendi Peluru</strong>
+          <small>Bahu &amp; Panggul (bebas)</small>
+        </button>
+        <button class="joint-card" data-joint="putar">
+          <strong>Sendi Putar</strong>
+          <small>Leher (menoleh)</small>
+        </button>
+        <button class="joint-card" data-joint="pelana">
+          <strong>Sendi Pelana</strong>
+          <small>Ibu Jari (2 arah)</small>
+        </button>
+      </div>
+
+      <div class="slider-group">
+        <label for="intensity-slider">Besar Gerakan: <span id="intensity-val">85%</span></label>
+        <input type="range" id="intensity-slider" min="0" max="100" value="85" />
+      </div>
+
+      <div class="action-buttons">
+        <button id="btn-pause" class="btn-primary">⏸ Jeda</button>
+        <button id="btn-reset" class="btn-secondary">↻ Reset</button>
+      </div>
+
+      <div class="checkbox-list">
+        <label><input type="checkbox" id="chk-labels" checked /> Tampilkan Label Sendi &amp; Otot</label>
+        <label><input type="checkbox" id="chk-muscles" checked /> Tampilkan Otot Merah</label>
+        <label><input type="checkbox" id="chk-markers" checked /> Tampilkan Titik Sendi</label>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <h3>2. KENAL OTOT UTAMA</h3>
+      <div class="muscle-list">
+        <button class="muscle-item" data-muscle="bisep">Otot Bisep &amp; Trisep (Lengan)</button>
+        <button class="muscle-item" data-muscle="deltoid">Otot Deltoid (Bahu)</button>
+        <button class="muscle-item" data-muscle="pektoralis">Otot Pektoralis (Dada)</button>
+        <button class="muscle-item" data-muscle="kuadrisep">Otot Paha (Kuadrisep)</button>
+        <button class="muscle-item" data-muscle="betis">Otot Betis</button>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
