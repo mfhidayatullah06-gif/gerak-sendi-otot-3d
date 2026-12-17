@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Belajar Sendi &amp; Otot 3D - Media Ajar SD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ayo Kenal Sendi &amp; Otot 3D</title>
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -19,13 +19,13 @@
   <svg id="leader-lines" xmlns="http://www.w3.org/2000/svg"></svg>
   <div id="floating-labels"></div>
 
-  <!-- Judul Pojok Kiri Atas -->
+  <!-- Judul Atas -->
   <header class="brand-card">
     <h1>🦴 Ayo Kenal Sendi &amp; Otot 3D</h1>
-    <p>Geser untuk memutar • Gulir untuk memperbesar • Klik label atau bagian tubuh untuk belajar</p>
+    <p>Geser buat putar • Cubit buat zoom • Ketuk bagian tubuh biar ada penjelasannya!</p>
   </header>
 
-  <!-- Kartu Penjelasan Ramah Anak SD (Pojok Kiri Bawah) -->
+  <!-- Kartu Penjelasan -->
   <section class="detail-card" id="detail-card">
     <div class="detail-top">
       <span class="detail-badge" id="detail-badge">Sendi Engsel</span>
@@ -33,17 +33,17 @@
     </div>
     <h2 id="detail-title">Sendi Engsel (Siku &amp; Lutut)</h2>
     <p class="detail-row">
-      <strong>Letaknya di mana?</strong> <span id="detail-letak">Ada di siku tangan dan lutut kaki kita.</span>
+      <strong>Ada di mana?</strong> <span id="detail-letak">Di siku tangan dan lutut kaki kita.</span>
     </p>
     <p class="detail-row">
-      <strong>Cara kerjanya:</strong> <span id="detail-fungsi">Geraknya seperti engsel pintu—hanya satu arah, yaitu menekuk dan meluruskan! Saat siku menekuk, otot bisep mengencang (memendek) dan otot trisep mengendur.</span>
+      <strong>Cara kerjanya:</strong> <span id="detail-fungsi">Kayak engsel pintu—cuma bisa gerak satu arah, yaitu menekuk dan meluruskan! Pas siku menekuk, otot bisep mengeras dan otot trisep mengendur.</span>
     </p>
   </section>
 
-  <!-- Panel Kontrol Presentasi (Kanan) -->
+  <!-- Panel Kontrol -->
   <aside class="right-panel">
     <div class="panel-section">
-      <h3>1. PILIH JENIS SENDI</h3>
+      <h3>1. COBA GERAKAN SENDI</h3>
       <div class="joint-grid">
         <button class="joint-card active" data-joint="engsel">
           <strong>Sendi Engsel</strong>
@@ -74,9 +74,10 @@
       </div>
 
       <div class="checkbox-list">
-        <label><input type="checkbox" id="chk-labels" checked /> Tampilkan Label Sendi &amp; Otot</label>
+        <label><input type="checkbox" id="chk-labels" checked /> Tampilkan Label</label>
         <label><input type="checkbox" id="chk-muscles" checked /> Tampilkan Otot Merah</label>
         <label><input type="checkbox" id="chk-markers" checked /> Tampilkan Titik Sendi</label>
+        
       </div>
     </div>
 

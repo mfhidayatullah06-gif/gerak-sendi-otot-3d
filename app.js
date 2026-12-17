@@ -1,12 +1,21 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+const isMobile = () => window.innerWidth <= 900;
+
 // ================= 1. SETUP SCENE, CAMERA & RENDERER =================
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(-0.2, 0.65, 9.8);
+function setDefaultCamera() {
+  if (isMobile()) {
+    camera.position.set(0, 0.25, 13.0);
+  } else {
+    camera.position.set(-0.2, 0.65, 9.8);
+  }
+}
+setDefaultCamera();
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -18,7 +27,14 @@ container.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.target.set(-0.15, 0.55, 0);
+function setDefaultTarget() {
+  if (isMobile()) {
+    controls.target.set(0, -0.55, 0);
+  } else {
+    controls.target.set(-0.15, 0.55, 0);
+  }
+}
+setDefaultTarget();
 
 // Grid lantai halus
 const gridHelper = new THREE.GridHelper(12, 24, 0x1e3a5f, 0x0f213a);
@@ -189,8 +205,7 @@ leftHumerus.position.set(0, -0.44, 0);
 const leftForearm = createLongBone(0.78, 0.065, 0.042, 0.055, 'bisep', leftShoulderPivot);
 leftForearm.position.set(0.03, -1.27, 0.02);
 
-// --- Kedua Kaki (Paha, Lutut, Betis, Kaki) ---
-const legAnchors = [];
+// --- Kedua Kaki ---
 [-1, 1].forEach((side) => {
   const femur = createLongBone(1.14, 0.14, 0.08, 0.115, 'kuadrisep');
   femur.position.set(side * 0.32, -0.42, 0);
@@ -201,12 +216,10 @@ const legAnchors = [];
   const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.09, 0.42), boneMat);
   foot.position.set(side * 0.32, -2.09, 0.11);
   skeletonGroup.add(foot);
-
-  legAnchors.push({ side, femur, tibia });
 });
 
 // ================= 4. OTOT UTAMA (MERAH) =================
-function createMuscle(length, radius, pos, rot, scale, topicKey, parent = musclesGroup) {
+function createMuscle(radius, pos, rot, scale, topicKey, parent = musclesGroup) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 22, 22), muscleMat);
   m.position.set(...pos);
   m.rotation.set(...rot);
@@ -217,34 +230,24 @@ function createMuscle(length, radius, pos, rot, scale, topicKey, parent = muscle
   return m;
 }
 
-// Otot Bahu (Deltoid) kiri & kanan
-const rightDeltoid = createMuscle(0.4, 0.13, [0, -0.06, 0], [0, 0, 0], [1.05, 1.15, 1.05], 'deltoid', rightShoulderPivot);
-const leftDeltoid = createMuscle(0.4, 0.13, [0, -0.06, 0], [0, 0, 0], [1.05, 1.15, 1.05], 'deltoid', leftShoulderPivot);
+createMuscle(0.13, [0, -0.06, 0], [0, 0, 0], [1.05, 1.15, 1.05], 'deltoid', rightShoulderPivot);
+createMuscle(0.13, [0, -0.06, 0], [0, 0, 0], [1.05, 1.15, 1.05], 'deltoid', leftShoulderPivot);
 
-// Otot Bisep & Trisep di lengan kanan
-const bicepMesh = createMuscle(0.6, 0.1, [0, -0.44, 0.08], [0, 0, 0], [0.9, 2.5, 0.92], 'bisep', rightShoulderPivot);
-const tricepMesh = createMuscle(0.62, 0.098, [0, -0.44, -0.08], [0, 0, 0], [0.9, 2.6, 0.88], 'bisep', rightShoulderPivot);
+const bicepMesh = createMuscle(0.1, [0, -0.44, 0.08], [0, 0, 0], [0.9, 2.5, 0.92], 'bisep', rightShoulderPivot);
+const tricepMesh = createMuscle(0.098, [0, -0.44, -0.08], [0, 0, 0], [0.9, 2.6, 0.88], 'bisep', rightShoulderPivot);
+createMuscle(0.095, [0, -0.44, 0.065], [0, 0, 0], [0.88, 2.5, 0.9], 'bisep', leftShoulderPivot);
 
-// Otot Lengan Kiri
-createMuscle(0.6, 0.095, [0, -0.44, 0.065], [0, 0, 0], [0.88, 2.5, 0.9], 'bisep', leftShoulderPivot);
+const rightPec = createMuscle(0.21, [-0.21, 2.24, 0.26], [0, 0.2, 0], [1.18, 0.68, 0.46], 'pektoralis');
+createMuscle(0.21, [0.21, 2.24, 0.26], [0, -0.2, 0], [1.18, 0.68, 0.46], 'pektoralis');
 
-// Otot Dada (Pektoralis)
-const rightPec = createMuscle(0.35, 0.21, [-0.21, 2.24, 0.26], [0, 0.2, 0], [1.18, 0.68, 0.46], 'pektoralis');
-const leftPec = createMuscle(0.35, 0.21, [0.21, 2.24, 0.26], [0, -0.2, 0], [1.18, 0.68, 0.46], 'pektoralis');
-
-// Otot Paha (Kuadrisep) & Betis di kedua kaki
 const quadMeshes = [];
 const calfMeshes = [];
 [-1, 1].forEach((side) => {
-  quadMeshes.push(
-    createMuscle(0.75, 0.13, [side * 0.32, -0.44, 0.07], [0, 0, 0], [0.95, 2.9, 0.95], 'kuadrisep')
-  );
-  calfMeshes.push(
-    createMuscle(0.56, 0.105, [side * 0.32, -1.45, -0.06], [0, 0, 0], [0.95, 2.45, 0.95], 'betis')
-  );
+  quadMeshes.push(createMuscle(0.13, [side * 0.32, -0.44, 0.07], [0, 0, 0], [0.95, 2.9, 0.95], 'kuadrisep'));
+  calfMeshes.push(createMuscle(0.105, [side * 0.32, -1.45, -0.06], [0, 0, 0], [0.95, 2.45, 0.95], 'betis'));
 });
 
-// ================= 5. PENANDA TITIK SENDI (TERPASANG TEPAT DI SENDI) =================
+// ================= 5. PENANDA TITIK SENDI =================
 function makeJointMarker(radius, topicKey, parent = markersGroup) {
   const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 18, 18), jointDotMat.clone());
   addClickable(m, topicKey);
@@ -268,83 +271,82 @@ jointMarkers.pelana.position.set(0.08, -0.82, 0.02);
 jointMarkers.lututKanan.position.set(-0.32, -0.99, 0.02);
 jointMarkers.lututKiri.position.set(0.32, -0.99, 0.02);
 
-// ================= 6. MATERI RAMAH ANAK SD & AUDIO =================
+// ================= 6. MATERI SANTAI & RAMAH ANAK SD =================
 const topicDatabase = {
   engsel: {
     badge: 'Sendi Engsel',
     title: 'Sendi Engsel (Siku & Lutut)',
-    letak: 'Letaknya ada di siku tangan dan lutut kaki kita.',
-    fungsi: 'Geraknya seperti engsel pintu—hanya satu arah, yaitu menekuk dan meluruskan. Saat siku menekuk, otot bisep memendek dan menebal, sedangkan otot trisep memanjang.',
+    letak: 'Di siku tangan dan lutut kaki kita.',
+    fungsi: 'Kayak engsel pintu—cuma bisa gerak satu arah, yaitu menekuk dan meluruskan! Pas siku menekuk, otot bisep mengeras dan otot trisep mengendur.',
     type: 'joint'
   },
   peluru: {
     badge: 'Sendi Peluru',
     title: 'Sendi Peluru (Bahu & Panggul)',
-    letak: 'Letaknya di pangkal bahu dan pangkal panggul.',
-    fungsi: 'Ujung tulangnya bulat seperti bola dan masuk ke mangkuk sendi, sehingga bisa bergerak bebas ke segala arah!',
+    letak: 'Di pangkal bahu dan pangkal panggul.',
+    fungsi: 'Ujung tulangnya bulat kayak bola yang masuk ke mangkuk. Jadi tangan dan kaki kita bisa muter bebas ke segala arah!',
     type: 'joint'
   },
   putar: {
     badge: 'Sendi Putar',
     title: 'Sendi Putar (Leher)',
-    letak: 'Letaknya di leher, tepat di bawah kepala.',
-    fungsi: 'Membuat kepala kita bisa berputar untuk menoleh ke kiri dan ke kanan.',
+    letak: 'Di leher, pas di bawah kepala kita.',
+    fungsi: 'Bikin kepala bisa muter buat menoleh ke kiri dan ke kanan dengan gampang.',
     type: 'joint'
   },
   pelana: {
     badge: 'Sendi Pelana',
     title: 'Sendi Pelana (Pangkal Ibu Jari)',
-    letak: 'Letaknya di pangkal ibu jari tangan.',
-    fungsi: 'Bisa bergerak ke dua arah: maju-mundur dan ke samping, sehingga kita mudah menggenggam benda.',
+    letak: 'Di pangkal jempol (ibu jari) tangan.',
+    fungsi: 'Bisa gerak dua arah: maju-mundur dan ke samping. Makanya kita gampang banget pegang pensil atau mainan!',
     type: 'joint'
   },
   bisep: {
     badge: 'Otot Lengan',
     title: 'Otot Bisep & Trisep',
-    letak: 'Bisep ada di bagian depan lengan atas, sedangkan trisep di bagian belakang lengan atas.',
-    fungsi: 'Bekerja berlawanan seperti tarik-menarik: bisep menarik lengan menekuk, trisep membantu meluruskan lengan.',
+    letak: 'Bisep di depan lengan atas, trisep di belakang lengan atas.',
+    fungsi: 'Kerjanya gantian kayak tarik-menarik: bisep bikin lengan menekuk, trisep bantu meluruskan lengan lagi.',
     type: 'muscle'
   },
   deltoid: {
     badge: 'Otot Bahu',
     title: 'Otot Deltoid (Bahu)',
-    letak: 'Membungkus bagian atas bahu kita.',
-    fungsi: 'Membantu mengangkat tangan ke depan, ke samping, atau ke atas saat melambai atau meraih benda.',
+    letak: 'Ngebungkus bagian atas bahu kita.',
+    fungsi: 'Bantu ngangkat tangan ke depan, ke samping, atau ke atas pas lagi melambai.',
     type: 'muscle'
   },
   pektoralis: {
     badge: 'Otot Dada',
     title: 'Otot Pektoralis (Dada)',
-    letak: 'Ada di bagian depan dada kita.',
-    fungsi: 'Membantu menggerakkan lengan ke arah tengah tubuh dan ikut membantu saat kita menarik napas.',
+    letak: 'Di bagian depan dada kita.',
+    fungsi: 'Bantu gerak lengan ke arah tengah tubuh dan ikut bantu pas kita narik napas.',
     type: 'muscle'
   },
   kuadrisep: {
     badge: 'Otot Paha',
     title: 'Otot Kuadrisep (Paha Depan)',
-    letak: 'Terletak di bagian depan tulang paha.',
-    fungsi: 'Mengencang untuk meluruskan lutut saat kita berjalan, berlari, atau menendang bola.',
+    letak: 'Di bagian depan tulang paha.',
+    fungsi: 'Ngencang buat meluruskan lutut pas kita jalan, lari, atau nendang bola.',
     type: 'muscle'
   },
   betis: {
     badge: 'Otot Betis',
     title: 'Otot Betis',
-    letak: 'Terletak di bagian belakang kaki bawah.',
-    fungsi: 'Membantu mengangkat tumit saat kita berjalan, berjinjit, atau melompat.',
+    letak: 'Di bagian belakang kaki bawah.',
+    fungsi: 'Bantu ngangkat tumit pas kita jalan, jinjit, atau lompat.',
     type: 'muscle'
   }
 };
 
-// Label melayang dengan garis penunjuk tipis seperti referensi gambar
 const calloutsConfig = [
-  { key: 'putar', text: 'Sendi Putar (Leher)', side: 'left', screenX: 245, targetObj: jointMarkers.putar },
-  { key: 'pektoralis', text: 'Otot Dada', side: 'left', screenX: 245, targetObj: rightPec },
-  { key: 'pelana', text: 'Sendi Pelana (Ibu Jari)', side: 'left', screenX: 235, targetObj: jointMarkers.pelana },
-  { key: 'kuadrisep', text: 'Otot Paha', side: 'left', screenX: 245, targetObj: quadMeshes[0] },
-  { key: 'peluru', text: 'Sendi Peluru (Bahu)', side: 'right', screenXOffset: 495, targetObj: jointMarkers.peluru },
-  { key: 'bisep', text: 'Otot Bisep & Trisep', side: 'right', screenXOffset: 495, targetObj: bicepMesh },
-  { key: 'engsel', text: 'Sendi Engsel (Siku)', side: 'right', screenXOffset: 495, targetObj: jointMarkers.engsel },
-  { key: 'betis', text: 'Otot Betis', side: 'right', screenXOffset: 495, targetObj: calfMeshes[1] }
+  { key: 'putar', text: 'Sendi Putar (Leher)', side: 'left', screenX: 225, targetObj: jointMarkers.putar },
+  { key: 'pektoralis', text: 'Otot Dada', side: 'left', screenX: 225, targetObj: rightPec },
+  { key: 'pelana', text: 'Sendi Pelana (Ibu Jari)', side: 'left', screenX: 215, targetObj: jointMarkers.pelana },
+  { key: 'kuadrisep', text: 'Otot Paha', side: 'left', screenX: 225, targetObj: quadMeshes[0] },
+  { key: 'peluru', text: 'Sendi Peluru (Bahu)', side: 'right', screenXOffset: 475, targetObj: jointMarkers.peluru },
+  { key: 'bisep', text: 'Otot Bisep & Trisep', side: 'right', screenXOffset: 475, targetObj: bicepMesh },
+  { key: 'engsel', text: 'Sendi Engsel (Siku)', side: 'right', screenXOffset: 475, targetObj: jointMarkers.engsel },
+  { key: 'betis', text: 'Otot Betis', side: 'right', screenXOffset: 475, targetObj: calfMeshes[1] }
 ];
 
 const labelsContainer = document.getElementById('floating-labels');
@@ -402,9 +404,7 @@ function showDetail(key, autoSpeak = false) {
   document.querySelectorAll('.joint-card').forEach((c) => c.classList.toggle('active', c.dataset.joint === key));
   document.querySelectorAll('.muscle-item').forEach((m) => m.classList.toggle('active', m.dataset.muscle === key));
 
-  if (data.type === 'joint') {
-    activeJoint = key;
-  }
+  if (data.type === 'joint') activeJoint = key;
   if (autoSpeak) speakCurrentDetail();
 }
 
@@ -432,8 +432,8 @@ btnPause.addEventListener('click', () => {
 });
 
 document.getElementById('btn-reset').addEventListener('click', () => {
-  camera.position.set(-0.2, 0.65, 9.8);
-  controls.target.set(-0.15, 0.55, 0);
+  setDefaultCamera();
+  setDefaultTarget();
   intensity = 0.85;
   intensitySlider.value = 85;
   intensityVal.textContent = '85%';
@@ -455,7 +455,6 @@ document.getElementById('chk-markers').addEventListener('change', (e) => {
   markersGroup.visible = e.target.checked;
 });
 
-// Klik langsung pada bagian 3D
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 window.addEventListener('pointerdown', (e) => {
@@ -473,6 +472,7 @@ window.addEventListener('pointerdown', (e) => {
 const tempVec = new THREE.Vector3();
 
 function updateCallouts() {
+  if (isMobile()) return;
   const w = window.innerWidth;
   const h = window.innerHeight;
 
